@@ -13,6 +13,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { CategoryNav } from "@/components/category-nav";
 import { Logo } from "@/components/logo";
 import { SearchForm } from "@/components/search-form";
+import { TestModeBanner } from "@/components/test-mode-banner";
 import { cn } from "@/lib/utils";
 
 export type Section = "browse" | "listings" | "purchases" | "sales" | "profile";
@@ -51,6 +52,7 @@ export function SiteShell({
       >
         Skip to content
       </a>
+      <TestModeBanner />
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-white/90 px-4 backdrop-blur-md sm:px-6">
         <Logo />
         <Suspense fallback={<div className="h-10 w-28 rounded-full bg-muted" />}>
