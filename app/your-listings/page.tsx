@@ -1,15 +1,30 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AccountPage } from "@/components/account-page";
+import { ListingGridSkeleton } from "@/components/listing-grid";
 import { MyListings } from "@/components/my-listings";
-import { PageShell } from "@/components/page-shell";
 
-export const metadata: Metadata = { title: "Your listings" };
+export const metadata: Metadata = { title: "Your listings", robots: { index: false } };
 
 export default function YourListingsPage() {
   return (
-    <PageShell>
-      <h1 className="text-3xl">Your listings</h1>
-      <p className="mt-1 mb-6 text-muted-foreground">Everything published from this browser.</p>
-      <MyListings />
-    </PageShell>
+    <AccountPage
+      active="listings"
+      title="Your listings"
+      description={
+        <>
+          Everything listed under your email.{" "}
+          <Link href="/profile" className="underline">
+            Set up payments
+          </Link>{" "}
+          to sell with Buy Now.
+        </>
+      }
+    >
+      <Suspense fallback={<ListingGridSkeleton />}>
+        <MyListings />
+      </Suspense>
+    </AccountPage>
   );
 }

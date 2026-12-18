@@ -1,42 +1,18 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ListingCard, ListingGrid, ListingGridSkeleton } from "@/components/listing-grid";
+import { ListingCard, ListingGrid } from "@/components/listing-grid";
 import { buttonVariants } from "@/components/ui/button";
-import { fetchListingsById, type Listing } from "@/lib/listings";
-import { readMyListingIds } from "@/lib/my-listings";
+import { requireUser } from "@/lib/auth";
+import { fetchListingsBySeller } from "@/lib/listings";
 
-export function MyListings() {
-  const [listings, setListings] = useState<Listing[] | "loading" | "failed">("loading");
+/** The signed-in seller's listings. Reads the session, so it sits behind <Suspense>. */
+export async function MyListings() {
+  const user = await requireUser("/your-listings");
+  const listings = await fetchListingsBySeller(user.email);
 
-  useEffect(() => {
-    let current = true;
-    async function load() {
-      const ids = readMyListingIds();
-      return ids.length ? fetchListingsById(ids) : [];
-    }
-    load().then(
-      (found) => current && setListings(found),
-      () => current && setListings("failed"),
-    );
-    return () => {
-      current = false;
-    };
-  }, []);
-
-  if (listings === "loading") return <ListingGridSkeleton />;
-  if (listings === "failed") {
-    return (
-      <p className="notice-error">
-        Your listings didn&apos;t load. Check your connection and refresh the page.
-      </p>
-    );
-  }
   if (listings.length === 0) {
     return (
       <div className="box px-6 py-16 text-center">
-        <p className="font-display text-2xl">You haven&apos;t listed anything yet</p>
+        <p className="text-xl font-semibold">You haven&apos;t listed anything yet</p>
         <Link href="/create" className={buttonVariants({ size: "big", className: "mt-6" })}>
           Create new listing
         </Link>

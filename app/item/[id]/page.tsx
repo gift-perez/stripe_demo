@@ -2,11 +2,14 @@ import { cache, Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { BuyButton } from "@/components/buy-button";
 import { ListingView } from "@/components/listing-view";
 import { MessageForm } from "@/components/message-form";
 import { PageShell } from "@/components/page-shell";
+import { isPayable } from "@/lib/fees";
 import { formatPrice, timeAgo } from "@/lib/format";
-import { fetchListing } from "@/lib/listings";
+import { fetchListing, type Listing } from "@/lib/listings";
+import { sellerByEmail } from "@/lib/sellers";
 
 const getListing = cache(fetchListing);
 
@@ -34,9 +37,21 @@ export default function ItemPage({ params }: Props) {
   );
 }
 
+/** Whether to offer Buy Now. If that can't be checked, the listing still shows without it. */
+async function canBuy(listing: Listing) {
+  if (listing.sold_at || !isPayable(listing.price)) return false;
+  try {
+    return (await sellerByEmail(listing.seller_email))?.charges_enabled ?? false;
+  } catch (error) {
+    console.error("Could not check whether the seller takes payments", error);
+    return false;
+  }
+}
+
 async function Item({ params }: Pick<Props, "params">) {
   const listing = await getListing((await params).id);
   if (!listing) notFound();
+  const buyable = await canBuy(listing);
 
   return (
     <ListingView
@@ -58,12 +73,21 @@ async function Item({ params }: Pick<Props, "params">) {
       description={listing.description}
       sellerEmail={listing.seller_email}
     >
-      <MessageForm
-        key={listing.id}
-        listingId={listing.id}
-        title={listing.title}
-        sellerEmail={listing.seller_email}
-      />
+      {listing.sold_at ? (
+        <p className="mt-6 rounded-xl bg-muted px-4 py-3 text-center font-semibold">
+          This item has been sold
+        </p>
+      ) : (
+        <>
+          {buyable && <BuyButton listingId={listing.id} />}
+          <MessageForm
+            key={listing.id}
+            listingId={listing.id}
+            title={listing.title}
+            sellerEmail={listing.seller_email}
+          />
+        </>
+      )}
     </ListingView>
   );
 }
@@ -72,11 +96,11 @@ function ItemSkeleton() {
   return (
     <div
       role="status"
-      className="grid gap-6 motion-safe:animate-pulse md:grid-cols-[minmax(0,1fr)_minmax(240px,300px)] lg:gap-12"
+      className="grid gap-6 motion-safe:animate-pulse md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)] lg:gap-10"
     >
       <span className="sr-only">Loading listing</span>
-      <div className="box hatch aspect-square md:aspect-auto md:h-[min(80vh,820px)]" />
-      <div>
+      <div className="aspect-square rounded-box bg-muted md:aspect-auto md:h-[min(78vh,820px)]" />
+      <div className="box h-fit p-6">
         <div className="h-7 w-3/4 rounded bg-muted" />
         <div className="mt-3 h-7 w-24 rounded bg-muted" />
         <div className="mt-5 h-4 w-40 rounded bg-muted" />

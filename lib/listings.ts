@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { supabaseBrowser } from "./supabase-browser";
 
 export type Listing = {
   id: string;
@@ -10,14 +11,17 @@ export type Listing = {
   location: string | null;
   image_url: string;
   created_at: string;
+  sold_at: string | null;
 };
 
-export type NewListing = Omit<Listing, "id" | "created_at">;
+export type NewListing = Omit<Listing, "id" | "created_at" | "sold_at">;
 
 export const MAX_TITLE = 100;
 export const MAX_DESCRIPTION = 2000;
 export const MAX_PRICE = 99_999_999.99;
 export const MAX_LOCATION = 80;
+/** For a profile's name. Kept here with the other limits so forms can use it too. */
+export const MAX_NAME = 80;
 export const MAX_EMAIL = 254;
 export const MAX_MESSAGE = 1000;
 /** The same shape the database accepts, for the `pattern` attribute and the server. */
@@ -25,8 +29,12 @@ export const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
 
 const BUCKET = "listing-images";
 const COLUMNS =
-  "id, title, description, price, category, seller_email, location, image_url, created_at";
+  "id, title, description, price, category, seller_email, location, image_url, created_at, sold_at";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string) {
+  return UUID.test(value);
+}
 
 export function client() {
   if (!supabase) throw new Error("Supabase is not configured");
@@ -62,7 +70,7 @@ export async function fetchListings(filter: {
 }
 
 export async function fetchListing(id: string): Promise<Listing | null> {
-  if (!UUID.test(id)) return null;
+  if (!isUuid(id)) return null;
   const [listing] = await fetchListingsById([id]);
   return listing ?? null;
 }
@@ -77,8 +85,21 @@ export async function fetchListingsById(ids: string[]): Promise<Listing[]> {
   return data;
 }
 
-export async function createListing(listing: NewListing): Promise<string> {
+/** Everything listed under an email, newest first, whatever its capitals. */
+export async function fetchListingsBySeller(email: string): Promise<Listing[]> {
   const { data, error } = await client()
+    .from("listings")
+    .select(COLUMNS)
+    .ilike("seller_email", email.replace(/[\\%_]/g, "\\$&"))
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw error;
+  return data;
+}
+
+/** Runs in the browser as the signed-in seller, whose email the database checks. */
+export async function createListing(listing: NewListing): Promise<string> {
+  const { data, error } = await supabaseBrowser()
     .from("listings")
     .insert(listing)
     .select("id")
@@ -90,7 +111,7 @@ export async function createListing(listing: NewListing): Promise<string> {
 /** Uploads a photo and returns its public address. */
 export async function uploadPhoto(photo: Blob): Promise<string> {
   const path = `${crypto.randomUUID()}.jpg`;
-  const bucket = client().storage.from(BUCKET);
+  const bucket = supabaseBrowser().storage.from(BUCKET);
   const { error } = await bucket.upload(path, photo, { contentType: "image/jpeg" });
   if (error) throw error;
   return bucket.getPublicUrl(path).data.publicUrl;

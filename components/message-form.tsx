@@ -71,8 +71,8 @@ export function MessageForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 grid gap-3">
-      <h2 className="font-sans text-lg font-semibold">Send seller a message</h2>
+    <form onSubmit={submit} className="mt-6 grid gap-3 border-t pt-5">
+      <h2 className="text-sm font-semibold">Send seller a message</h2>
       <Field label="Your email">
         <input
           type="email"
@@ -88,7 +88,7 @@ export function MessageForm({
       <Field label="Message">
         <textarea name="message" required maxLength={MAX_MESSAGE} rows={5} placeholder=" " />
       </Field>
-      <Button type="submit" size="big" disabled={pending} className="w-full">
+      <Button type="submit" size="big" variant="secondary" disabled={pending} className="w-full">
         {pending ? "Sending…" : "Message seller"}
       </Button>
       <div role="status">

@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import { Lilita_One, Shantell_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const lilita = Lilita_One({ weight: "400", subsets: ["latin"], variable: "--font-lilita" });
-const shantell = Shantell_Sans({ subsets: ["latin"], variable: "--font-shantell" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: { default: "Marketplace", template: "%s | Marketplace" },
-  description: "Buy and sell with people nearby. No account needed.",
+  description: "Buy and sell with people nearby.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${lilita.variable} ${shantell.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body>{children}</body>
     </html>
   );

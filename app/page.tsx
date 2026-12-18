@@ -1,13 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CategoryNav } from "@/components/category-nav";
 import { ListingCard, ListingGrid, ListingGridSkeleton } from "@/components/listing-grid";
-import { Logo } from "@/components/logo";
-import { SearchForm } from "@/components/search-form";
+import { SiteShell } from "@/components/site-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { categoryName } from "@/lib/categories";
 import { fetchListings } from "@/lib/listings";
-import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 40;
 
@@ -41,43 +38,24 @@ function Browse({ filter, loading = false }: { filter: Filter; loading?: boolean
   const heading = search ? `Results for “${search}”` : (place ?? "Today's picks");
 
   return (
-    <div className="mx-auto max-w-[1560px] px-4 pt-5 pb-16 sm:px-8 lg:grid lg:grid-cols-[230px_1fr] lg:gap-9">
-      <div className="mb-5 grid grid-cols-1 content-start gap-5 lg:gap-8">
-        <header className="flex items-center justify-between">
-          <Logo />
-          <CreateLink className="lg:hidden" />
-        </header>
-        <div className="grid gap-3">
-          <SearchForm category={category} search={search} />
-          <CreateLink className="max-lg:hidden" />
-        </div>
-        <CategoryNav active={category} search={search} />
-      </div>
-      <main className="min-w-0 lg:pt-[70px]">
-        <div className="mb-5">
-          <h1 className="text-2xl break-words">{heading}</h1>
-          {search && place && <p className="text-muted-foreground">in {place}</p>}
-        </div>
-        {loading ? (
-          <ListingGridSkeleton />
-        ) : (
-          <Suspense key={`${category}/${search}`} fallback={<ListingGridSkeleton />}>
-            <Results filter={filter} />
-          </Suspense>
-        )}
-      </main>
-    </div>
-  );
-}
-
-function CreateLink({ className }: { className: string }) {
-  return (
-    <Link
-      href="/create"
-      className={cn(buttonVariants(), "h-12 rounded-2xl px-4 font-display text-lg", className)}
+    <SiteShell
+      active={category ? undefined : "browse"}
+      category={category}
+      search={search}
+      browsing
     >
-      Create new listing
-    </Link>
+      <div className="mb-5">
+        <h1 className="text-2xl break-words">{heading}</h1>
+        {search && place && <p className="text-muted-foreground">in {place}</p>}
+      </div>
+      {loading ? (
+        <ListingGridSkeleton />
+      ) : (
+        <Suspense key={`${category}/${search}`} fallback={<ListingGridSkeleton />}>
+          <Results filter={filter} />
+        </Suspense>
+      )}
+    </SiteShell>
   );
 }
 
@@ -88,7 +66,7 @@ async function Results({ filter }: { filter: Filter }) {
     const filtered = filter.category || filter.search;
     return (
       <div className="box px-6 py-16 text-center">
-        <p className="font-display text-2xl">
+        <p className="text-xl font-semibold">
           {filter.search ? "Nothing matches that search" : "Nothing for sale here yet"}
         </p>
         <p className="mt-1 text-muted-foreground">

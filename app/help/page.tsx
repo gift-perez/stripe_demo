@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
+import { FEE_PERCENT } from "@/lib/fees";
 
 export const metadata: Metadata = { title: "Seller help" };
 
 const ANSWERS = [
+  {
+    question: "How do I get paid?",
+    answer: `Sign in, then connect Stripe from your profile. Your listings get a Buy Now button, and card payments go to your Stripe account, minus our ${FEE_PERCENT}% fee and Stripe's own. Buy Now works for prices from $0.50 to $999,999.99.`,
+  },
   {
     question: "How do buyers reach me?",
     answer:
@@ -19,7 +24,7 @@ const ANSWERS = [
   {
     question: "Can I change a listing?",
     answer:
-      "Not after it's published, because there are no accounts to prove it's yours. Check the preview before you publish.",
+      "Not yet, so check the preview before you publish.",
   },
   {
     question: "How do I give something away?",
@@ -31,18 +36,23 @@ export default function HelpPage() {
   return (
     <PageShell>
       <div className="max-w-[60ch]">
-        <h1 className="text-3xl">Seller help</h1>
+        <h1 className="text-2xl sm:text-3xl">Seller help</h1>
         <dl className="mt-6 grid gap-6">
           {ANSWERS.map(({ question, answer }) => (
             <div key={question}>
-              <dt className="font-display text-xl">{question}</dt>
+              <dt className="font-semibold">{question}</dt>
               <dd className="mt-1">{answer}</dd>
             </div>
           ))}
         </dl>
-        <Link href="/create" className={buttonVariants({ size: "big", className: "mt-8" })}>
-          Create new listing
-        </Link>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/profile#payments" className={buttonVariants({ size: "big" })}>
+            Set up payments
+          </Link>
+          <Link href="/create" className={buttonVariants({ size: "big", variant: "secondary" })}>
+            Create new listing
+          </Link>
+        </div>
       </div>
     </PageShell>
   );

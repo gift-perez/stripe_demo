@@ -10,15 +10,12 @@ import { CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
 import {
   createListing,
-  EMAIL_PATTERN,
   MAX_DESCRIPTION,
-  MAX_EMAIL,
   MAX_LOCATION,
   MAX_PRICE,
   MAX_TITLE,
   uploadPhoto,
 } from "@/lib/listings";
-import { rememberListing } from "@/lib/my-listings";
 import { preparePhoto } from "@/lib/photo";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +23,6 @@ const EMPTY = {
   title: "",
   price: "",
   category: "",
-  email: "",
   location: "Palo Alto, CA",
   description: "",
 };
@@ -34,9 +30,12 @@ const EMPTY = {
 type Photo = { blob: Blob; url: string };
 
 export function CreateForm({
+  sellerEmail,
   startCategory = "",
   several = false,
 }: {
+  /** The signed-in seller's email. The database only accepts listings under it. */
+  sellerEmail: string;
   startCategory?: string;
   /** Come back to an empty form after publishing, ready for the next listing. */
   several?: boolean;
@@ -112,14 +111,13 @@ export function CreateForm({
         description: values.description.trim(),
         price: Number(values.price),
         category: values.category,
-        seller_email: values.email.trim(),
+        seller_email: sellerEmail,
         location: values.location.trim() || null,
         image_url: uploaded.current.url,
       });
-      rememberListing(id);
       if (several) {
         setPublishedId(id);
-        setValues({ ...EMPTY, email: values.email, location: values.location });
+        setValues({ ...EMPTY, location: values.location });
       } else {
         router.push(`/item/${id}`);
         // Next keeps this page's state after leaving it, so clear it for next time.
@@ -138,7 +136,7 @@ export function CreateForm({
     <div className="grid gap-8 lg:grid-cols-[minmax(280px,30%)_minmax(0,1fr)] lg:gap-12">
       {reviewing ? (
         <div className="grid content-start gap-4">
-          <h1 className="text-3xl">Ready to publish?</h1>
+          <h1 className="text-2xl sm:text-3xl">Ready to publish?</h1>
           <p>
             This is how buyers will see it. You can&apos;t change a listing once it&apos;s
             published.
@@ -231,18 +229,9 @@ export function CreateForm({
               </select>
             </Field>
           </div>
-          <Field label="Email (shown to buyers)">
-            <input
-              {...field("email")}
-              type="email"
-              required
-              pattern={EMAIL_PATTERN}
-              title="A full email address, like name@example.com"
-              maxLength={MAX_EMAIL}
-              autoComplete="email"
-              placeholder=" "
-            />
-          </Field>
+          <p className="rounded-xl bg-muted px-4 py-3 text-sm break-words">
+            Buyers will see your email, <strong>{sellerEmail}</strong>, and messages go to it.
+          </p>
           <Field label="Location (optional)">
             <input {...field("location")} maxLength={MAX_LOCATION} placeholder=" " />
           </Field>
@@ -288,7 +277,7 @@ export function CreateForm({
           location={values.location.trim()}
           category={values.category}
           description={values.description.trim() || "Description"}
-          sellerEmail={values.email.trim() || "Email"}
+          sellerEmail={sellerEmail}
         />
       </section>
     </div>

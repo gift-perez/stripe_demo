@@ -17,7 +17,7 @@ export function SearchForm({ category, search = "" }: { category?: string; searc
         maxLength={100}
         aria-label="Search listings"
         placeholder="Search listings"
-        className="field h-12 w-full pr-3 pl-11 placeholder:text-muted-foreground"
+        className="field h-11 w-full bg-panel pr-3 pl-11 placeholder:text-muted-foreground"
       />
     </Form>
   );
