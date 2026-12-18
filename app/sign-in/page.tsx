@@ -14,8 +14,7 @@ export default function SignInPage({ searchParams }: Props) {
       <div className="mx-auto max-w-[28rem] lg:mt-[6vh]">
         <h1 className="text-2xl sm:text-3xl">Sign in</h1>
         <p className="mt-2 text-muted-foreground">
-          No password needed. We&apos;ll email you a link, and your first sign-in creates your
-          account.
+          Use a password, or get a link by email. Your first sign-in creates your account.
         </p>
         <Suspense fallback={null}>
           <Form searchParams={searchParams} />
@@ -31,7 +30,7 @@ async function Form({ searchParams }: Pick<Props, "searchParams">) {
     <>
       {error && (
         <p role="alert" className="notice-error mt-6">
-          That sign-in link has expired or was already used. Send yourself a new one.
+          That sign-in link has expired or was already used. Sign in with a password, or send yourself a new link.
         </p>
       )}
       <SignInForm next={safeNext(next)} />
