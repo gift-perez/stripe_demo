@@ -27,15 +27,16 @@ type OrderRow = {
   created_at: string;
 };
 
-const SESSION_ID =/^cs_(test|live)_[A-Za-z0-9]{1,200}$/;
+const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{1,200}$/;
 const COLUMNS =
   "stripe_session_id, listing_id, listing_title, seller_email, amount_cents, currency, status, created_at";
 
 /**
- * Orders paid with the signed-in visitor's email, plus the checkout ids this
- * browser remembered. Knowing a checkout id is what proves it's yours, the same
- * as on the success page, so ids that don't look like Stripe's are dropped and
- * the buyer's email is never sent back.
+ * Orders made from the signed-in visitor's account, plus the checkout ids this
+ * browser remembered. Never match on email: sign-up doesn't confirm it, so it
+ * doesn't prove whose order it is. Knowing a checkout id does, the same as on
+ * the success page. Ids that don't look like Stripe's are dropped, and the
+ * buyer's email is never sent back.
  */
 export async function fetchPurchases(sessionIds: unknown): Promise<Purchase[]> {
   const ids = (Array.isArray(sessionIds) ? sessionIds : [])
@@ -46,8 +47,14 @@ export async function fetchPurchases(sessionIds: unknown): Promise<Purchase[]> {
   const queries = [];
   if (ids.length) queries.push(admin().from("orders").select(COLUMNS).in("stripe_session_id", ids));
   if (user) {
-    const email = user.email.replace(/[\\%_]/g, "\\$&");
-    queries.push(admin().from("orders").select(COLUMNS).ilike("buyer_email", email).limit(500));
+    queries.push(
+      admin()
+        .from("orders")
+        .select(COLUMNS)
+        .eq("buyer_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(500),
+    );
   }
   const results = await Promise.all(queries);
 

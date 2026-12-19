@@ -9,7 +9,7 @@ export default function YourPurchasesPage() {
     <AccountPage
       active="purchases"
       title="Your purchases"
-      description="Everything bought from this browser."
+      description="What you bought while signed in, plus anything bought from this browser."
     >
       <MyPurchases />
     </AccountPage>

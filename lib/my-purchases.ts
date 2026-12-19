@@ -1,7 +1,7 @@
 const KEY = "my-purchases";
 
 /**
- * There are no accounts, so this browser remembers the checkouts it paid for.
+ * Buying doesn't need an account, so this browser remembers the checkouts it paid for.
  * A Stripe checkout id is long and random, so only the buyer has it.
  */
 export function readMyPurchaseIds(): string[] {

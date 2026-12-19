@@ -199,6 +199,11 @@ create table if not exists public.orders (
 
 create index if not exists idx_orders_listing on public.orders (listing_id);
 
+-- The account that was signed in at checkout, or null for a guest. Purchases go
+-- by this and not by buyer_email, because sign-up doesn't confirm emails.
+alter table public.orders add column if not exists buyer_id uuid;
+create index if not exists idx_orders_buyer on public.orders (buyer_id);
+
 alter table public.sellers enable row level security;
 alter table public.orders enable row level security;
 
@@ -273,8 +278,8 @@ revoke all on function public.record_order(text, text, text, uuid, text, integer
 grant execute on function public.record_order(text, text, text, uuid, text, integer, integer, text)
   to service_role;
 
--- 6. Profiles. Supabase Auth signs people in with an emailed link, and keeps
--- their email and sign-up date. This adds the name and location they choose.
+-- 6. Profiles. Supabase Auth signs people in with a password or an emailed link,
+-- and keeps their email and sign-up date. This adds the name and location they choose.
 -- Each person can read and change only their own.
 
 create table if not exists public.profiles (

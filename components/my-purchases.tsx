@@ -32,8 +32,8 @@ export function MyPurchases() {
 
   useEffect(() => {
     let current = true;
-    const ids = readMyPurchaseIds();
-    (ids.length ? fetchPurchases(ids) : Promise.resolve([])).then(
+    // Always ask: a signed-in buyer has orders even if this browser remembers none.
+    fetchPurchases(readMyPurchaseIds()).then(
       (found) => current && setPurchases(found),
       () => current && setPurchases("failed"),
     );

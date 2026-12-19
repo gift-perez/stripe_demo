@@ -89,15 +89,28 @@ export async function recordPayment(session: Stripe.Checkout.Session, accountId:
   if (status === "ignored") {
     console.warn("Ignored a payment that isn't for this seller's listing", session.id);
   }
-  if (status !== "refund_due") return;
+  if (status === "refund_due") {
+    await stripe().refunds.create(
+      { payment_intent: paymentIntent, refund_application_fee: true },
+      { stripeAccount: accountId, idempotencyKey: `refund-${session.id}` },
+    );
+    await updateOrder(session.id, { status: "refunded" });
+  }
 
-  await stripe().refunds.create(
-    { payment_intent: paymentIntent, refund_application_fee: true },
-    { stripeAccount: accountId, idempotencyKey: `refund-${session.id}` },
-  );
-  const { error: updateError } = await admin()
+  // Last, so a problem here can't hold up a refund.
+  const buyerId = session.metadata?.buyer_id;
+  if (status !== "ignored" && buyerId && isUuid(buyerId)) {
+    await updateOrder(session.id, { buyer_id: buyerId });
+  }
+}
+
+async function updateOrder(
+  sessionId: string,
+  values: { status: OrderStatus } | { buyer_id: string },
+) {
+  const { error } = await admin()
     .from("orders")
-    .update({ status: "refunded" })
-    .eq("stripe_session_id", session.id);
-  if (updateError) throw updateError;
+    .update(values)
+    .eq("stripe_session_id", sessionId);
+  if (error) throw error;
 }

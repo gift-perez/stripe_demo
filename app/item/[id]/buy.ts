@@ -44,8 +44,8 @@ export async function buyNow(listingId: string): Promise<BuyResult> {
         // currency, which wouldn't match the USD price and fee saved with the order.
         adaptive_pricing: { enabled: false },
         payment_intent_data: { application_fee_amount: feeCents(amount) },
-        metadata: { listing_id: listing.id },
-        // So the order lands in the buyer's purchases when they're signed in.
+        // The buyer's account id puts the order in their purchases on any device.
+        metadata: { listing_id: listing.id, ...(user && { buyer_id: user.id }) },
         ...(user && { customer_email: user.email }),
         // Stripe's shortest is 30 minutes. The extra one allows for slow requests.
         expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
